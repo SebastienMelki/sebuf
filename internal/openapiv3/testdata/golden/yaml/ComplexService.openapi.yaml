@@ -250,28 +250,6 @@ components:
                 slackHandle:
                     type: string
             description: Complex message testing all field types
-        MetadataEntry:
-            type: object
-            properties:
-                key:
-                    type: string
-                value:
-                    type: string
-        CountersEntry:
-            type: object
-            properties:
-                key:
-                    type: string
-                value:
-                    type: integer
-                    format: int32
-        ProfilesEntry:
-            type: object
-            properties:
-                key:
-                    type: string
-                value:
-                    $ref: '#/components/schemas/UserProfile'
         Address:
             type: object
             properties:

@@ -301,31 +301,3 @@ components:
                     additionalProperties:
                         type: boolean
             description: MapWrapperMessage tests map fields with wrapper values.
-        LabelsEntry:
-            type: object
-            properties:
-                key:
-                    type: string
-                value:
-                    type:
-                        - string
-                        - "null"
-        CountsEntry:
-            type: object
-            properties:
-                key:
-                    type: string
-                value:
-                    type:
-                        - integer
-                        - "null"
-                    format: int32
-        FlagsEntry:
-            type: object
-            properties:
-                key:
-                    type: string
-                value:
-                    type:
-                        - boolean
-                        - "null"

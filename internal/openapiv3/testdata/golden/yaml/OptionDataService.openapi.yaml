@@ -98,13 +98,6 @@ components:
             description: |-
                 GetOptionBarsResponse contains a map of symbol to OptionBarsList
                  When serialized to JSON, the OptionBarsList wrapper will be collapsed
-        BarsEntry:
-            type: object
-            properties:
-                key:
-                    type: string
-                value:
-                    $ref: '#/components/schemas/OptionBarsList'
         OptionBarsList:
             type: array
             items:
