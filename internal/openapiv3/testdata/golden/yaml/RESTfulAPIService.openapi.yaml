@@ -533,13 +533,6 @@ components:
                 tag:
                     type: string
             description: Shared resource message
-        MetadataEntry:
-            type: object
-            properties:
-                key:
-                    type: string
-                value:
-                    type: string
         ResourceMetadata:
             type: object
             properties:

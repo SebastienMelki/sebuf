@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+package mapentry;
+
+option go_package = "github.com/SebastienMelki/sebuf/internal/openapiv3/testdata/mapentry;mapentry";
+
+// User-defined message whose name collides with the synthetic map-entry type
+// protoc generates for Container.fields (map<string, string> fields).
+message FieldsEntry {
+  // Distinguishes the real user message from the synthetic {key, value} entry.
+  string custom_user_field = 1;
+}
+
+// Referenced only as a map value to verify value-type traversal still works.
+message Item {
+  string name = 1;
+}
+
+// Container exercises scalar and message-valued maps. The synthetic entry names
+// (FieldsEntry, ItemsEntry, LabelsEntry) must never appear in components.schemas.
+message Container {
+  map<string, string> fields = 1;
+  map<string, Item> items = 2;
+  map<string, string> labels = 3;
+}
+
+service DemoService {
+  rpc Echo(FieldsEntry) returns (FieldsEntry);
+  rpc GetContainer(FieldsEntry) returns (Container);
+}

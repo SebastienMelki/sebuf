@@ -192,26 +192,41 @@ func (g *Generator) collectMessageRecursive(message *protogen.Message, processed
 
 	// Process all field types
 	for _, field := range message.Fields {
+		// Map fields reference protoc's synthetic map-entry message (e.g.
+		// "FieldsEntry" for `map<string, string> fields`). That entry is never
+		// referenced as a schema — convertMapField renders the map inline via
+		// additionalProperties — so emitting it would leak an unused component
+		// whose bare name can collide with a real user-defined message. Recurse
+		// only into the map's value type when it is a message.
+		if field.Desc.IsMap() {
+			if valueField := getMapValueField(field); valueField != nil && valueField.Message != nil {
+				g.collectMessageRecursive(valueField.Message, processed)
+			}
+			continue
+		}
+
 		if field.Message != nil {
 			// Recursively process message fields
 			g.collectMessageRecursive(field.Message, processed)
 		}
-
-		// For maps, the value type might be a message
-		if field.Desc.IsMap() && field.Message != nil {
-			// Map entry messages have a value field (field 2)
-			for _, mapField := range field.Message.Fields {
-				if mapField.Desc.Number() == 2 && mapField.Message != nil {
-					g.collectMessageRecursive(mapField.Message, processed)
-				}
-			}
-		}
 	}
 
-	// Process nested messages
+	// Process nested messages, skipping synthetic map-entry types (protoc
+	// exposes them as nested messages even though they are not user messages).
 	for _, nested := range message.Messages {
+		if isSyntheticMapEntry(nested) {
+			continue
+		}
 		g.collectMessageRecursive(nested, processed)
 	}
+}
+
+// isSyntheticMapEntry reports whether message is the synthetic map-entry type
+// protoc synthesizes for a map field (e.g. map<string, Foo> -> FooEntry).
+// These entries are internal to protobuf's map encoding and must never be
+// emitted as standalone component schemas.
+func isSyntheticMapEntry(message *protogen.Message) bool {
+	return message != nil && message.Desc.IsMapEntry()
 }
 
 // getSchemaName generates a schema name for a protobuf message.
@@ -294,8 +309,11 @@ func (g *Generator) processMessage(message *protogen.Message) {
 	schemaName := g.getSchemaName(message)
 	g.schemas.Set(schemaName, schema)
 
-	// Process nested messages recursively
+	// Process nested messages recursively, skipping synthetic map-entry types.
 	for _, nested := range message.Messages {
+		if isSyntheticMapEntry(nested) {
+			continue
+		}
 		g.processMessage(nested)
 	}
 }

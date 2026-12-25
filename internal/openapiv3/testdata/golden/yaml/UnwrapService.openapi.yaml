@@ -194,13 +194,6 @@ components:
             description: |-
                 GetOptionBarsResponse contains a map of symbol to OptionBarsList
                  When serialized to JSON, the OptionBarsList wrapper will be collapsed
-        BarsEntry:
-            type: object
-            properties:
-                key:
-                    type: string
-                value:
-                    $ref: '#/components/schemas/OptionBarsList'
         OptionBarsList:
             type: array
             items:
@@ -227,13 +220,6 @@ components:
             description: |-
                 RootMapResponse tests root-level map unwrap with message values.
                  JSON: {"AAPL": {...}, "GOOG": {...}} instead of {"people": {"AAPL": {...}, ...}}
-        PeopleEntry:
-            type: object
-            properties:
-                key:
-                    type: string
-                value:
-                    $ref: '#/components/schemas/OptionBar'
         RootRepeatedResponse:
             type: array
             items:
@@ -250,10 +236,3 @@ components:
             description: |-
                 RootMapWithValueUnwrapResponse tests combined unwrap (root map + value unwrap).
                  JSON: {"AAPL": [...], "GOOG": [...]} where each value is an unwrapped array
-        DataEntry:
-            type: object
-            properties:
-                key:
-                    type: string
-                value:
-                    $ref: '#/components/schemas/OptionBarsList'
